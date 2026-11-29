@@ -63,6 +63,9 @@ def main() -> int:
     ap.add_argument("--fb", type=Path, required=True, help="Facebook caption file (UTF-8)")
     ap.add_argument("--at", help="publish time, ISO 8601 with offset; default now")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--trial", action="store_true",
+                    help="Instagram Trial Reel: shown to non-followers first, shared with followers "
+                         "automatically if it does well (SS_PERFORMANCE). Instagram only, no Facebook.")
     args = ap.parse_args()
 
     ig_text = args.ig.read_text(encoding="utf-8").strip()
@@ -94,6 +97,8 @@ def main() -> int:
     # the Instagram reel: note it, carry on, and tell the team at the end.
     fb_error = None
     try:
+        if args.trial:
+            raise RuntimeError("trial reel: Instagram only")   # Facebook has no trial reels
         v = woop.tool("posts_validate_simple", {"requestJson": json.dumps(req)})
         if isinstance(v, dict) and not v.get("isValid", True):
             raise RuntimeError(f"WoopSocial rejected the Facebook reel: {v.get('errors')}")
@@ -107,8 +112,13 @@ def main() -> int:
     meta = s.env_file("meta.env")
     ig_id, token = meta["META_IG_ID"], meta["META_IG_TOKEN"]
     try:
-        container = graph(f"{ig_id}/media", {"media_type": "REELS", "video_url": video_url,
-                                             "caption": ig_text, "share_to_feed": "true"}, token)["id"]
+        params = {"media_type": "REELS", "video_url": video_url, "caption": ig_text, "share_to_feed": "true"}
+        if args.trial:
+            # Trial Reel (Content Publishing API, Nov 2025): non-followers first; Instagram
+            # shares it with followers by itself if it performs (graduation can't be done via API).
+            params["trial_params"] = {"graduation_strategy": "SS_PERFORMANCE"}
+            params.pop("share_to_feed")
+        container = graph(f"{ig_id}/media", params, token)["id"]
     except urllib.error.HTTPError as exc:
         reason = exc.read().decode("utf-8", "replace")[:300]
         s.telegram(f"🎬 Reel NOT posted. Instagram: HTTP {exc.code} {s.esc(reason)}"
@@ -130,6 +140,10 @@ def main() -> int:
     pub = graph(f"{ig_id}/media_publish", {"creation_id": container}, token)["id"]
     link = graph_get(pub, "permalink", token).get("permalink", pub)
     s.log(f"Instagram reel live: {link}")
+    if args.trial:
+        s.telegram(f"🧪 Trial Reel posted (shown to non-followers first; Instagram shares it with "
+                   f"followers if it does well).\nInstagram: {link}")
+        return 0
     fb_line = (f"Facebook: ❌ not posted ({s.esc(fb_error)}). Reconnect the Page in WoopSocial."
                if fb_error else
                f"Facebook: WoopSocial, {(when or dt.datetime.now(s.IST)).astimezone(s.IST).strftime('%H:%M')}")

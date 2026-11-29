@@ -64,9 +64,12 @@ CAPTION_PUNCH = [
 ]
 
 
-def load_state() -> dict:
-    if DAILY_STATE.exists():
-        return json.loads(DAILY_STATE.read_text(encoding="utf-8"))
+TRIAL_STATE = w.STATE_DIR / "trial_state.json"
+
+
+def load_state(path: Path = DAILY_STATE) -> dict:
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
     return {"reeled": {}, "music": {}, "last_tag": ""}
 
 
@@ -166,15 +169,20 @@ def main() -> int:
     ap.add_argument("--hero")
     ap.add_argument("--at", default=DEFAULT_AT, help="post time today, HH:MM IST")
     ap.add_argument("--no-post", action="store_true")
+    ap.add_argument("--trial", action="store_true",
+                    help="Instagram Trial Reel (non-followers first), own rotation from the OLDEST piece, "
+                         "Instagram only")
     args = ap.parse_args()
 
     now = dt.datetime.now(w.IST)
     today = now.date().isoformat()
-    state = load_state()
+    state_path = TRIAL_STATE if args.trial else DAILY_STATE
+    state = load_state(state_path)
+    kind = "trial reel" if args.trial else "reel"
     if not args.hero and not args.no_post and state.get("last_day") == today:
-        w.log(f"already posted a reel today ({today}); nothing to do")
+        w.log(f"already posted a {kind} today ({today}); nothing to do")
         return 0
-    out_dir = OUT / today
+    out_dir = OUT / today / "trial" if args.trial else OUT / today
     out_dir.mkdir(parents=True, exist_ok=True)
     w.STATE_DIR.mkdir(parents=True, exist_ok=True)
     cache_path = w.STATE_DIR / "music_cache.json"
@@ -185,14 +193,20 @@ def main() -> int:
         (w.PUBLIC / "brand" / f.name).write_bytes(f.read_bytes())
     w.make_grain()
 
-    hero = pick_hero(w.load_products(), state, args.hero)
+    items = w.load_products()
+    if args.trial:
+        # The 6 PM reel goes newest-first; trial reels go oldest-first so the two
+        # rarely meet, and never feature the piece of today's main reel.
+        main_today = {pid for pid, d in load_state(DAILY_STATE)["reeled"].items() if d == today}
+        items = [p for p in reversed(items) if p["id"] not in main_today]
+    hero = pick_hero(items, state, args.hero)
     track, a = pick_track(state, today, cache)
     cache_path.write_text(json.dumps(cache, indent=1), encoding="utf-8")
-    day_no = now.date().toordinal()
+    day_no = now.date().toordinal() + (3 if args.trial else 0)   # different hook from the main reel
     plan = plan_daily(hero, track, a, day_no)
-    w.log(f"{today}: {hero['name']} with {track['title']}, {plan['durationInFrames'] / w.FPS:.1f} s")
+    w.log(f"{today} {kind}: {hero['name']} with {track['title']}, {plan['durationInFrames'] / w.FPS:.1f} s")
 
-    props = w.VIDEO / "out" / "weekly" / f"daily-{today}.json"
+    props = w.VIDEO / "out" / "weekly" / f"daily-{today}{'-trial' if args.trial else ''}.json"
     props.parent.mkdir(parents=True, exist_ok=True)
     props.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
     slug = re.sub(r"[^a-z0-9]+", "-", hero["name"].lower()).strip("-")
@@ -219,16 +233,18 @@ def main() -> int:
            "--ig", str(out_dir / "instagram.txt"), "--fb", str(out_dir / "facebook.txt")]
     if when:
         cmd += ["--at", when.isoformat()]
+    if args.trial:
+        cmd += ["--trial"]
     r = subprocess.run(cmd)
     if r.returncode:
         w.log(f"posting failed ({r.returncode})")
-        note(f"🎬 Today's reel ({hero['name']}) could not be posted. See %LOCALAPPDATA%\\MayurizVideo\\daily.log")
+        note(f"🎬 Today's {kind} ({hero['name']}) could not be posted. See %LOCALAPPDATA%\\MayurizVideo\\daily.log")
         return r.returncode
     state["reeled"][hero["id"]] = today
     state["music"][track["id"]] = today
     state["last_tag"], state["last_day"] = hero["tag"], today
-    DAILY_STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")
-    w.log(f"posted: {hero['name']}")
+    state_path.write_text(json.dumps(state, indent=1), encoding="utf-8")
+    w.log(f"posted {kind}: {hero['name']}")
     return 0
 
 

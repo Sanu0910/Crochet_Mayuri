@@ -130,3 +130,16 @@ pwsh tools\install-daily-reel.ps1          # daily: render 16:45, post 18:00
 
 Selling words stay true: pieces are handmade and made to order, so only a few
 get made. Never stock counts, prices or materials.
+
+## Trial Reels (Instagram, ready but not scheduled)
+
+`daily_reel.py --trial` makes a second reel (oldest pieces first, never the piece of
+today's main reel, a different hook) and posts it to **Instagram only** as a Trial Reel
+(`post_video.py --trial` -> `trial_params.graduation_strategy = SS_PERFORMANCE`: shown to
+non-followers first, shared with followers automatically if it does well).
+State: `%LOCALAPPDATA%\MayurizVideo	rial_state.json`.
+
+Not scheduled yet: on 29 Nov 2026 Instagram refused it ("The Instagram account does not meet
+the trial reel follower requirement", account had 9 followers). Once the account qualifies,
+schedule it, e.g. `pwsh tools/install-daily-reel.ps1`-style task running
+`daily_reel.py --trial --at 11:00` at 10:00.
