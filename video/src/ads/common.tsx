@@ -4,7 +4,10 @@ import { loadFont as loadPlayfair } from "@remotion/google-fonts/PlayfairDisplay
 import { SANS_FONT, SCRIPT_FONT } from "../theme";
 import { beatPulse, lerp } from "./fx";
 
-const playfair = loadPlayfair("normal", { weights: ["500", "600", "700"], subsets: ["latin"] });
+const playfair = loadPlayfair("normal", {
+  weights: ["500", "600", "700"],
+  subsets: ["latin"],
+});
 loadPlayfair("italic", { weights: ["400", "500"], subsets: ["latin"] });
 
 export const SERIF = `${playfair.fontFamily}, Georgia, serif`;
@@ -58,11 +61,11 @@ export const Photo: React.FC<{
  * tools/weekly_video.py; live CSS blur on a big photo every frame is what
  * crashes Chrome on an 8 GB PC, so it's only the fallback for Studio samples.
  */
-export const Backdrop: React.FC<{ src: string; tint?: string; tintOpacity?: number }> = ({
-  src,
-  tint = BRAND.cream,
-  tintOpacity = 0.55,
-}) => {
+export const Backdrop: React.FC<{
+  src: string;
+  tint?: string;
+  tintOpacity?: number;
+}> = ({ src, tint = BRAND.cream, tintOpacity = 0.55 }) => {
   const frame = useCurrentFrame();
   const staged = src.startsWith("weekly/");
   return (
@@ -81,7 +84,9 @@ export const Backdrop: React.FC<{ src: string; tint?: string; tintOpacity?: numb
 };
 
 /** Film grain + vignette so flat colour never looks like a PowerPoint slide. */
-export const Finish: React.FC<{ vignette?: number }> = ({ vignette = 0.28 }) => {
+export const Finish: React.FC<{ vignette?: number }> = ({
+  vignette = 0.28,
+}) => {
   return (
     <>
       <AbsoluteFill
@@ -91,15 +96,27 @@ export const Finish: React.FC<{ vignette?: number }> = ({ vignette = 0.28 }) => 
         }}
       />
       {/* static grain: moving noise looks nice but triples the file size */}
-      <AbsoluteFill style={{ opacity: 0.05, mixBlendMode: "multiply", pointerEvents: "none" }}>
-        <Img src={staticFile("weekly/grain.png")} style={{ width: W, height: H, imageRendering: "pixelated" }} />
+      <AbsoluteFill
+        style={{
+          opacity: 0.05,
+          mixBlendMode: "multiply",
+          pointerEvents: "none",
+        }}
+      >
+        <Img
+          src={staticFile("weekly/grain.png")}
+          style={{ width: W, height: H, imageRendering: "pixelated" }}
+        />
       </AbsoluteFill>
     </>
   );
 };
 
 /** Diagonal sheen that sweeps across a card once, starting at `at`. */
-export const LightSweep: React.FC<{ at: number; length?: number }> = ({ at, length = 22 }) => {
+export const LightSweep: React.FC<{ at: number; length?: number }> = ({
+  at,
+  length = 22,
+}) => {
   const frame = useCurrentFrame();
   const t = lerp(frame, [at, at + length], [-0.6, 1.6]);
   if (frame < at || frame > at + length) return null;
@@ -121,7 +138,10 @@ export const Logo: React.FC<{
   width: number;
   style?: React.CSSProperties;
 }> = ({ kind = "short", tone = "light", width, style }) => (
-  <Img src={staticFile(`brand/logo-${kind}-${tone}.svg`)} style={{ width, ...style }} />
+  <Img
+    src={staticFile(`brand/logo-${kind}-${tone}.svg`)}
+    style={{ width, ...style }}
+  />
 );
 
 /** Rounded website pill. Kicks on every beat when `beats` is given. */
@@ -132,7 +152,14 @@ export const WebsitePill: React.FC<{
   bg?: string;
   fg?: string;
   style?: React.CSSProperties;
-}> = ({ website, beats = [], size = 44, bg = BRAND.red, fg = BRAND.white, style }) => {
+}> = ({
+  website,
+  beats = [],
+  size = 44,
+  bg = BRAND.red,
+  fg = BRAND.white,
+  style,
+}) => {
   const frame = useCurrentFrame();
   const kick = beatPulse(frame, beats, 9);
   return (
@@ -155,7 +182,14 @@ export const WebsitePill: React.FC<{
         ...style,
       }}
     >
-      <svg width={size * 0.9} height={size * 0.9} viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth={2}>
+      <svg
+        width={size * 0.9}
+        height={size * 0.9}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={fg}
+        strokeWidth={2}
+      >
         <circle cx={12} cy={12} r={9.5} />
         <path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19" />
       </svg>
@@ -175,7 +209,15 @@ export const RiseWords: React.FC<{
   const frame = useCurrentFrame();
   const words = text.split(" ");
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: "0.26em", ...style }}>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        columnGap: "0.26em",
+        ...style,
+      }}
+    >
       {words.map((w, i) => {
         const s = start + i * stagger;
         return (
@@ -198,17 +240,22 @@ export const RiseWords: React.FC<{
 };
 
 /** Thin hand-drawn thread line that draws itself, for under headlines. */
-export const Thread: React.FC<{ start: number; width: number; color?: string; length?: number }> = ({
-  start,
-  width,
-  color = BRAND.red,
-  length = 24,
-}) => {
+export const Thread: React.FC<{
+  start: number;
+  width: number;
+  color?: string;
+  length?: number;
+}> = ({ start, width, color = BRAND.red, length = 24 }) => {
   const frame = useCurrentFrame();
   const p = lerp(frame, [start, start + length], [0, 1]);
   const d = `M4 22 C ${width * 0.25} 2, ${width * 0.4} 40, ${width * 0.55} 20 S ${width * 0.85} 6, ${width - 4} 18`;
   return (
-    <svg width={width} height={44} viewBox={`0 0 ${width} 44`} style={{ overflow: "visible" }}>
+    <svg
+      width={width}
+      height={44}
+      viewBox={`0 0 ${width} 44`}
+      style={{ overflow: "visible" }}
+    >
       <path
         d={d}
         fill="none"

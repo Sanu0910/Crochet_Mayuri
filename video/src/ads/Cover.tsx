@@ -1,7 +1,16 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import type { AdPlan } from "./types";
-import { BRAND, Backdrop, Finish, Logo, Photo, SANS, SCRIPT, SERIF } from "./common";
+import {
+  BRAND,
+  Backdrop,
+  Finish,
+  Logo,
+  Photo,
+  SANS,
+  SCRIPT,
+  SERIF,
+} from "./common";
 
 /**
  * Reel cover (1080×1920). Instagram's grid shows the middle 1080×1350, so
@@ -11,10 +20,19 @@ export const Cover: React.FC<AdPlan> = (plan) => {
   const p = plan.products[plan.cover.product] ?? plan.products[0];
   const showcase = plan.variant === "showcase";
   return (
-    <AbsoluteFill style={{ backgroundColor: showcase ? BRAND.cream : BRAND.rose, alignItems: "center" }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: showcase ? BRAND.cream : BRAND.rose,
+        alignItems: "center",
+      }}
+    >
       {showcase ? <Backdrop src={p.image} tintOpacity={0.6} /> : null}
       <div style={{ position: "absolute", top: 330 }}>
-        <Logo kind="short" tone={showcase ? "light" : "mono-white"} width={260} />
+        <Logo
+          kind="short"
+          tone={showcase ? "light" : "mono-white"}
+          width={260}
+        />
       </div>
       <div
         style={{
@@ -31,7 +49,15 @@ export const Cover: React.FC<AdPlan> = (plan) => {
       >
         <Photo src={p.image} focus={p.focus[0]} zoom={1.12} />
       </div>
-      <div style={{ position: "absolute", top: 1275, left: 70, right: 70, textAlign: "center" }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 1275,
+          left: 70,
+          right: 70,
+          textAlign: "center",
+        }}
+      >
         <div
           style={{
             fontFamily: showcase ? SANS : SCRIPT,

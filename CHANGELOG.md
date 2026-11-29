@@ -2,6 +2,12 @@
 
 A short, dated record of updates to this site. Newest first.
 
+## 2026-11-29
+
+- **New reel style:** daily reels now use a motion-first edit (3D card flip with motion
+  trail, drifting yarn dust, a thread that draws through the reel, sparkle bursts,
+  iris/diagonal wipes, big product code). Built with Remotion's own animation add-ons.
+
 ## 2026-11-22
 
 - **Orders now really send.** The order form and the new-arrivals sign-up deliver straight

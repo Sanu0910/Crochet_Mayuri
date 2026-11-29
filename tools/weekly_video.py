@@ -429,7 +429,7 @@ def plan_creative(items: list[dict], track: dict, a: dict, week_no: int) -> dict
 def finish_plan(variant, scenes, products, beats, accents, track, start, bpm, cover) -> dict:
     total = scenes[-1]["from"] + scenes[-1]["duration"]
     overrides = json.loads(FOCUS_OVERRIDES.read_text(encoding="utf-8")) if FOCUS_OVERRIDES.exists() else {}
-    staged = [{"id": p["id"], "name": p["name"], "tag": p["tag"], "desc": p["desc"],
+    staged = [{"id": p["id"], "name": p["name"], "tag": p["tag"], "desc": p["desc"], "sku": p.get("sku", ""),
                "image": stage_image(p), "focus": overrides.get(p["id"]) or focus_points(REPO / p["image"])}
               for p in products]
     music_src = f"music/{track['id']}.mp3"

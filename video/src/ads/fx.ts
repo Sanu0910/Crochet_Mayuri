@@ -23,7 +23,11 @@ export const lerp = (
  * 1 on a beat, decaying to 0 over `length` frames. Drives the little "kick"
  * that makes type and the website pill breathe with the music.
  */
-export const beatPulse = (frame: number, beats: readonly number[], length = 8) => {
+export const beatPulse = (
+  frame: number,
+  beats: readonly number[],
+  length = 8,
+) => {
   let last = -Infinity;
   for (const b of beats) {
     if (b <= frame) last = b;
@@ -45,13 +49,19 @@ export const beatIndex = (frame: number, beats: readonly number[]) => {
 };
 
 /** Beats that fall inside [from, from+duration), relative to `from`. */
-export const localBeats = (beats: readonly number[], from: number, duration: number) =>
-  beats.filter((b) => b >= from && b < from + duration).map((b) => b - from);
+export const localBeats = (
+  beats: readonly number[],
+  from: number,
+  duration: number,
+) => beats.filter((b) => b >= from && b < from + duration).map((b) => b - from);
 
 const OFF = 1300;
 
 /** Offset for sliding in from / out to a side. */
-export const sideOffset = (dir: "left" | "right" | "up" | "down", amount = OFF) => {
+export const sideOffset = (
+  dir: "left" | "right" | "up" | "down",
+  amount = OFF,
+) => {
   switch (dir) {
     case "left":
       return { x: -amount, y: 0 };
@@ -65,7 +75,7 @@ export const sideOffset = (dir: "left" | "right" | "up" | "down", amount = OFF) 
 };
 
 export const opposite = (dir: "left" | "right" | "up" | "down") =>
-  ({ left: "right", right: "left", up: "down", down: "up" } as const)[dir];
+  (({ left: "right", right: "left", up: "down", down: "up" }) as const)[dir];
 
 /**
  * Whip move for a scene: flies in from `dir` over `inFrames`, holds with a
@@ -86,7 +96,7 @@ export const whip = (
   const x = from.x * (1 - tIn) + to.x * tOut;
   const y = from.y * (1 - tIn) + to.y * tOut;
   // Speed ≈ derivative; approximate by how far from rest we are early/late.
-  const speedIn = frame < inFrames ? (1 - tIn) : 0;
+  const speedIn = frame < inFrames ? 1 - tIn : 0;
   const speedOut = tOut;
   const blur = Math.max(speedIn, speedOut) * 26;
   const horizontal = dir === "left" || dir === "right";

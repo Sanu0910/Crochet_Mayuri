@@ -111,8 +111,12 @@ posted automatically.
 
 ## Daily product reel (9:16, posted)
 
-`tools/daily_reel.py` makes one ~17 s reel a day with the same `AdShowcase`
-composition: hook ("Handmade. Limited pieces."), the piece revealed on the
+`tools/daily_reel.py` makes one ~16 s reel a day with the motion-first `AdReel`
+composition (`src/ads/Reel.tsx`): everything drifts on organic noise
+(`@remotion/noise`), a yarn thread draws itself through the reel (`@remotion/paths`),
+the product card flips in in 3D with a motion trail (`@remotion/motion-blur`),
+sparkles burst on the drop (`@remotion/shapes`), scenes change with iris/diagonal
+wipes, and the product code shows big. Scenes: hook ("Handmade. Limited pieces."), the piece revealed on the
 drop, a close-up with a scarcity line, the brand, then "Limited Pieces. Order
 Yours!". One piece per day (newest first, each once before repeats, never the
 same category twice running), a different approved showcase track each day.

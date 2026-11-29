@@ -191,7 +191,7 @@ def main() -> int:
     props.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
     slug = re.sub(r"[^a-z0-9]+", "-", hero["name"].lower()).strip("-")
     mp4, cover = out_dir / f"reel-{slug}.mp4", out_dir / f"reel-{slug}-cover.jpg"
-    w.render("AdShowcase", mp4, props)
+    w.render("AdReel", mp4, props)          # motion-first style (video/src/ads/Reel.tsx)
     w.still("AdCover", props, cover)
     checks = w.qc(plan, mp4)
     w.log("\n".join("  " + c for c in checks))

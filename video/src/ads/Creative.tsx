@@ -1,8 +1,34 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import {
+  AbsoluteFill,
+  Audio,
+  Sequence,
+  interpolate,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
 import type { AdPlan, AdScene } from "./types";
-import { BRAND, Finish, Logo, Photo, RiseWords, SANS, SCRIPT, SERIF, Thread, WebsitePill } from "./common";
-import { EASE_IN, EASE_OUT, beatIndex, beatPulse, lerp, localBeats, whip } from "./fx";
+import {
+  BRAND,
+  Finish,
+  Logo,
+  Photo,
+  RiseWords,
+  SANS,
+  SCRIPT,
+  SERIF,
+  Thread,
+  WebsitePill,
+} from "./common";
+import {
+  EASE_IN,
+  EASE_OUT,
+  beatIndex,
+  beatPulse,
+  lerp,
+  localBeats,
+  whip,
+} from "./fx";
 
 /**
  * Video 2: fast, playful, gift-minded. Bold sans type that lands on the beat,
@@ -12,7 +38,12 @@ import { EASE_IN, EASE_OUT, beatIndex, beatPulse, lerp, localBeats, whip } from 
 export const Creative: React.FC<AdPlan> = (plan) => (
   <AbsoluteFill style={{ backgroundColor: BRAND.rose }}>
     {plan.scenes.map((s, i) => (
-      <Sequence key={i} from={s.from} durationInFrames={s.duration} name={`${s.kind} ${i}`}>
+      <Sequence
+        key={i}
+        from={s.from}
+        durationInFrames={s.duration}
+        name={`${s.kind} ${i}`}
+      >
         <Scene scene={s} plan={plan} />
       </Sequence>
     ))}
@@ -23,10 +54,15 @@ export const Creative: React.FC<AdPlan> = (plan) => (
         trimBefore={plan.music.trimBefore}
         volume={(f) =>
           plan.music.volume *
-          interpolate(f, [0, 3, plan.durationInFrames - 36, plan.durationInFrames], [0, 1, 1, 0], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          })
+          interpolate(
+            f,
+            [0, 3, plan.durationInFrames - 36, plan.durationInFrames],
+            [0, 1, 1, 0],
+            {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            },
+          )
         }
       />
     ) : null}
@@ -52,7 +88,14 @@ const Scene: React.FC<P> = (props) => {
   }
 };
 
-const BG = [BRAND.cream, BRAND.roseLight, "#fbe3c8", "#e3ecd9", "#f7d6dc", "#efe4f4"];
+const BG = [
+  BRAND.cream,
+  BRAND.roseLight,
+  "#fbe3c8",
+  "#e3ecd9",
+  "#f7d6dc",
+  "#efe4f4",
+];
 const HOOK_BG = [BRAND.cream, BRAND.rose, BRAND.red, BRAND.cream];
 const HOOK_FG = [BRAND.red, BRAND.white, BRAND.cream, BRAND.ink];
 
@@ -64,7 +107,13 @@ const Hook: React.FC<P> = ({ scene, plan }) => {
   const shown = Math.max(0, beatIndex(frame, marks));
   const p = plan.products[0];
   return (
-    <AbsoluteFill style={{ backgroundColor: HOOK_BG[shown % HOOK_BG.length], justifyContent: "center", alignItems: "center" }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: HOOK_BG[shown % HOOK_BG.length],
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
       {/* peek of a product in the corner, so the first frame already shows crochet */}
       <div
         style={{
@@ -82,7 +131,17 @@ const Hook: React.FC<P> = ({ scene, plan }) => {
       >
         <Photo src={p.image} focus={p.focus[0]} zoom={1.35} />
       </div>
-      <div style={{ position: "absolute", top: 420, left: 80, right: 80, display: "flex", flexDirection: "column", gap: 4 }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 420,
+          left: 80,
+          right: 80,
+          display: "flex",
+          flexDirection: "column",
+          gap: 4,
+        }}
+      >
         {scene.text.map((line, i) => {
           const at = marks[i] ?? 9999;
           const pop = lerp(frame, [at, at + 7], [0, 1], EASE_OUT);
@@ -96,11 +155,13 @@ const Hook: React.FC<P> = ({ scene, plan }) => {
                 lineHeight: 0.98,
                 letterSpacing: "-0.04em",
                 textTransform: "uppercase",
-                color: i === shown ? HOOK_FG[shown % HOOK_FG.length] : BRAND.ink,
+                color:
+                  i === shown ? HOOK_FG[shown % HOOK_FG.length] : BRAND.ink,
                 opacity: pop,
                 transform: `scale(${1.5 - 0.5 * pop}) rotate(${(1 - pop) * (i % 2 ? 6 : -6)}deg)`,
                 transformOrigin: "left center",
-                textShadow: i === shown ? "0 10px 40px rgba(0,0,0,0.12)" : "none",
+                textShadow:
+                  i === shown ? "0 10px 40px rgba(0,0,0,0.12)" : "none",
                 mixBlendMode: "normal",
               }}
             >
@@ -127,7 +188,9 @@ const Flash: React.FC<P> = ({ scene, plan }) => {
   const bgWord = p.tag.toUpperCase();
   const total = plan.products.length;
   return (
-    <AbsoluteFill style={{ backgroundColor: BG[i % BG.length], overflow: "hidden" }}>
+    <AbsoluteFill
+      style={{ backgroundColor: BG[i % BG.length], overflow: "hidden" }}
+    >
       {/* giant outlined category word drifting behind: cheap parallax depth */}
       <div
         style={{
@@ -177,7 +240,14 @@ const Flash: React.FC<P> = ({ scene, plan }) => {
           filter: `blur(${w.blur}px)`,
         }}
       >
-        <div style={{ width: 728, height: 900, borderRadius: 8, overflow: "hidden" }}>
+        <div
+          style={{
+            width: 728,
+            height: 900,
+            borderRadius: 8,
+            overflow: "hidden",
+          }}
+        >
           <Photo src={p.image} zoom={1.02 + frame * 0.003} />
         </div>
         <div
@@ -234,7 +304,10 @@ const Flash: React.FC<P> = ({ scene, plan }) => {
         }}
       >
         {String(i + 1).padStart(2, "0")}
-        <span style={{ opacity: 0.45 }}> / {String(total).padStart(2, "0")}</span>
+        <span style={{ opacity: 0.45 }}>
+          {" "}
+          / {String(total).padStart(2, "0")}
+        </span>
       </div>
     </AbsoluteFill>
   );
@@ -251,7 +324,17 @@ const Collage: React.FC<P> = ({ scene, plan }) => {
   const kick = beatPulse(frame, beats, 8);
   return (
     <AbsoluteFill style={{ backgroundColor: BRAND.cream }}>
-      <div style={{ position: "absolute", top: 170, left: 60, right: 60, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 30 }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 170,
+          left: 60,
+          right: 60,
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 30,
+        }}
+      >
         {items.map((p, i) => {
           const at = Math.round(i * half);
           const s = lerp(frame, [at, at + 8], [0, 1], EASE_OUT);
@@ -287,10 +370,29 @@ const Collage: React.FC<P> = ({ scene, plan }) => {
           color: BRAND.white,
         }}
       >
-        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 92, letterSpacing: "-0.03em", textTransform: "uppercase", lineHeight: 1 }}>
+        <div
+          style={{
+            fontFamily: SANS,
+            fontWeight: 900,
+            fontSize: 92,
+            letterSpacing: "-0.03em",
+            textTransform: "uppercase",
+            lineHeight: 1,
+          }}
+        >
           {scene.text[0]}
         </div>
-        <div style={{ fontFamily: SCRIPT, fontWeight: 700, fontSize: 92, lineHeight: 1, marginTop: 6 }}>{scene.text[1]}</div>
+        <div
+          style={{
+            fontFamily: SCRIPT,
+            fontWeight: 700,
+            fontSize: 92,
+            lineHeight: 1,
+            marginTop: 6,
+          }}
+        >
+          {scene.text[1]}
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -304,9 +406,21 @@ const Sting: React.FC<P> = ({ scene, plan }) => {
   const pop = lerp(frame, [0, 10], [0, 1], EASE_OUT);
   const d = scene.duration;
   const exit = lerp(frame, [d - 5, d], [0, 1], EASE_IN);
-  const dots = [BRAND.rose, BRAND.red, BRAND.pollen, BRAND.leaf, BRAND.roseLight];
+  const dots = [
+    BRAND.rose,
+    BRAND.red,
+    BRAND.pollen,
+    BRAND.leaf,
+    BRAND.roseLight,
+  ];
   return (
-    <AbsoluteFill style={{ backgroundColor: BRAND.cream, justifyContent: "center", alignItems: "center" }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: BRAND.cream,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
       {dots.map((c, i) => {
         const a = (i / dots.length) * Math.PI * 2 + frame * 0.03;
         const r = 420 + kick * 30;
@@ -327,7 +441,13 @@ const Sting: React.FC<P> = ({ scene, plan }) => {
           />
         );
       })}
-      <div style={{ transform: `scale(${(0.6 + 0.4 * pop) * (1 + kick * 0.04) * (1 - exit * 0.3)})`, opacity: 1 - exit, marginTop: -120 }}>
+      <div
+        style={{
+          transform: `scale(${(0.6 + 0.4 * pop) * (1 + kick * 0.04) * (1 - exit * 0.3)})`,
+          opacity: 1 - exit,
+          marginTop: -120,
+        }}
+      >
         <Logo kind="short" tone="light" width={760} />
       </div>
       <div style={{ marginTop: 50, opacity: 1 - exit }}>
@@ -335,7 +455,13 @@ const Sting: React.FC<P> = ({ scene, plan }) => {
           text={scene.text[0] ?? "Every Stitch Tells a Story."}
           start={8}
           stagger={3}
-          style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: 72, color: BRAND.ink }}
+          style={{
+            fontFamily: SERIF,
+            fontStyle: "italic",
+            fontWeight: 500,
+            fontSize: 72,
+            color: BRAND.ink,
+          }}
         />
       </div>
       <div style={{ marginTop: 10, opacity: 1 - exit }}>
@@ -369,7 +495,17 @@ const Cta: React.FC<P> = ({ scene, plan }) => {
   const strip = [...plan.products, ...plan.products, ...plan.products];
   return (
     <AbsoluteFill style={{ backgroundColor: BRAND.red, alignItems: "center" }}>
-      <div style={{ position: "absolute", top: 300, left: 80, right: 80, display: "flex", flexWrap: "wrap", columnGap: 26 }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 300,
+          left: 80,
+          right: 80,
+          display: "flex",
+          flexWrap: "wrap",
+          columnGap: 26,
+        }}
+      >
         {words.map((w, i) => {
           const at = beats[i] !== undefined && beats[i] < 30 ? beats[i] : i * 5;
           const s = lerp(frame, [at, at + 6], [0, 1], EASE_OUT);
@@ -395,8 +531,22 @@ const Cta: React.FC<P> = ({ scene, plan }) => {
           );
         })}
       </div>
-      <div style={{ position: "absolute", top: 930, opacity: lerp(frame, [18, 26], [0, 1]), transform: `translateY(${lerp(frame, [18, 30], [40, 0])}px)` }}>
-        <WebsitePill website={plan.website} beats={beats} size={50} bg={BRAND.white} fg={BRAND.red} style={{ boxShadow: "0 24px 60px rgba(80,10,10,0.35)" }} />
+      <div
+        style={{
+          position: "absolute",
+          top: 930,
+          opacity: lerp(frame, [18, 26], [0, 1]),
+          transform: `translateY(${lerp(frame, [18, 30], [40, 0])}px)`,
+        }}
+      >
+        <WebsitePill
+          website={plan.website}
+          beats={beats}
+          size={50}
+          bg={BRAND.white}
+          fg={BRAND.red}
+          style={{ boxShadow: "0 24px 60px rgba(80,10,10,0.35)" }}
+        />
       </div>
       <div
         style={{
@@ -412,7 +562,16 @@ const Cta: React.FC<P> = ({ scene, plan }) => {
       >
         {scene.text[1]}
       </div>
-      <div style={{ position: "absolute", top: 1145, fontFamily: SANS, fontSize: 30, color: "rgba(255,255,255,0.85)", opacity: lerp(frame, [30, 38], [0, 1]) }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 1145,
+          fontFamily: SANS,
+          fontSize: 30,
+          color: "rgba(255,255,255,0.85)",
+          opacity: lerp(frame, [30, 38], [0, 1]),
+        }}
+      >
         {scene.text[2]}
       </div>
       <div
@@ -427,12 +586,28 @@ const Cta: React.FC<P> = ({ scene, plan }) => {
         }}
       >
         {strip.map((p, i) => (
-          <div key={i} style={{ flexShrink: 0, width: 220, height: 260, borderRadius: 20, overflow: "hidden", border: `6px solid ${BRAND.white}` }}>
+          <div
+            key={i}
+            style={{
+              flexShrink: 0,
+              width: 220,
+              height: 260,
+              borderRadius: 20,
+              overflow: "hidden",
+              border: `6px solid ${BRAND.white}`,
+            }}
+          >
             <Photo src={p.image} focus={p.focus[0]} zoom={1.2} />
           </div>
         ))}
       </div>
-      <div style={{ position: "absolute", top: 150, opacity: lerp(frame, [4, 12], [0, 1]) }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 150,
+          opacity: lerp(frame, [4, 12], [0, 1]),
+        }}
+      >
         <Logo kind="short" tone="mono-white" width={300} />
       </div>
     </AbsoluteFill>

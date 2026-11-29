@@ -10,6 +10,8 @@ export type AdProduct = {
   readonly name: string;
   readonly tag: string;
   readonly desc: string;
+  /** Product code (MZ-SCR-004); the daily reel shows it big. */
+  readonly sku?: string;
   /** Path under public/, e.g. "weekly/new-piece-7.jpg". */
   readonly image: string;
   /** Where the piece itself sits in the photo (0..1), for close-ups. */
@@ -58,5 +60,9 @@ export type AdPlan = {
     readonly volume: number;
   };
   /** Text for the cover still (AdCover composition). */
-  readonly cover: { readonly title: string; readonly kicker: string; readonly product: number };
+  readonly cover: {
+    readonly title: string;
+    readonly kicker: string;
+    readonly product: number;
+  };
 };
