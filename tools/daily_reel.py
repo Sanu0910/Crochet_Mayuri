@@ -113,7 +113,9 @@ def plan_daily(hero: dict, track: dict, a: dict, day_no: int) -> dict:
         ("reveal", 4.2, [hero["name"], f"{hero['tag']} · Handmade"], {"direction": ["right", "left"][day_no % 2]}),
         ("detail", 2.6, list(detail), {"focus": 0, "direction": "up"}),
         ("brand", 2.8, [w.TAGLINE, "Handmade · limited pieces"], {}),
-        ("cta", 4.4, ["Limited Pieces. Order Yours!", "Made to order on our website", w.EMAIL], {}),
+        # last line = the comment-to-get-the-link ask (tools/comment_replies.py sends the link)
+        ("cta", 4.4, ["Limited Pieces. Order Yours!", "Made to order on our website",
+                      "💬 Comment LINK and we'll DM you the order link"], {}),
     ]
     scenes = [{"kind": "hook", "from": 0, "duration": reveal_at, "text": list(hook), "product": 0}]
     cursor = reveal_at
@@ -132,12 +134,16 @@ def plan_daily(hero: dict, track: dict, a: dict, day_no: int) -> dict:
 def daily_captions(plan: dict, hero: dict, day_no: int) -> tuple[str, str]:
     c = w.captions(plan, hero)
     punch = CAPTION_PUNCH[day_no % len(CAPTION_PUNCH)]
-    ig = c["ig"].replace("\n\nFind your handmade favourite:", f"\n\n✨ {punch}\n\nFind your handmade favourite:", 1)
+    ask = "💬 Comment LINK and we'll DM you the order link."
+    ig = c["ig"].replace("\n\nFind your handmade favourite:",
+                         f"\n\n✨ {punch}\n\n{ask}\n\nFind your handmade favourite:", 1)
+    ig = ask + "\n" + ig if ask not in ig else ig
     # brand sheet: max 5 hashtags -> crochet, handmade, brand, scarcity, product type
     body, _, tags = ig.rpartition("\n\n")
     tag1 = w.TAG_HASHTAGS.get(hero["tag"], "#giftideas").split()[0]
     ig = f"{body}\n\n#crochet #handmadeinindia #mayuriz #limitededition {tag1}"
-    return ig, c["fb"].replace("\nOrder this piece:", f"\n✨ {punch}\nOrder this piece:", 1)
+    fb = c["fb"].replace("\nOrder this piece:", f"\n✨ {punch}\n{ask}\nOrder this piece:", 1)
+    return ig, fb
 
 
 def post_time(at: str, now: dt.datetime) -> dt.datetime | None:

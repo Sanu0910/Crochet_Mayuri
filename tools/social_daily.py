@@ -181,8 +181,10 @@ def poster(p: dict) -> bytes:
 def captions(p: dict) -> tuple[str, str]:
     desc = p["desc"].strip()
     tags = TAG_HASHTAGS.get(p["tag"], "#crochetlove #giftideas")
-    ig = (f"{p['name']} 🧶\n\n{desc}\n\nHandmade by Mayuri, made to order in India.\n"
-          f"Order on our website: mayurisyarntales.online\n📩 {EMAIL}\n\n"
+    # The name must open the caption: tools/comment_replies.py uses it to DM the right link.
+    ig = (f"{p['name']} 🧶\n\n{desc}\n\nHandmade by Mayuri, made to order in India.\n\n"
+          f"💬 Comment LINK and we'll DM you the order link.\n"
+          f"Or order on our website: mayurisyarntales.online\n📩 {EMAIL}\n\n"
           f"#crochet #handmadeinindia #mayuriz {tags}")
     fb = (f"{p['name']} 🧶\n\n{desc}\n\nHandmade by Mayuri, made to order in India.\n"
           f"Order yours: {SITE}\n📩 {EMAIL}")
