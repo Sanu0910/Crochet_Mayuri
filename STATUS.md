@@ -29,8 +29,9 @@ Last checked: **2026-11-16**. Overall: **everything working** ✅
   ties, 1 gajra). Tip: add a name and `#category` to the photo caption.
 - `new-piece-12` (Turquoise) and `new-piece-18` (Sky Blue) hair ties look
   alike; if they're the same piece, remove one with `/remove`.
-- Owner step for SEO: submit `https://mayurisyarntales.online/sitemap.xml` in
-  Google Search Console (Sitemaps).
+- **1 Dec: Google Search Console set up** (URL-prefix property, Sanu's Google account,
+  verified by the `google-site-verification` meta tag in `index.html`: never remove it).
+  Sitemap submitted and read: 13 pages discovered. Check Pages/Performance there in a week or two.
 
 ## How to re-run this check
 

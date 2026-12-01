@@ -2,6 +2,11 @@
 
 A short, dated record of updates to this site. Newest first.
 
+## 2026-12-01
+
+- **Google Search Console:** the site is verified and the sitemap (13 pages + product
+  photos) is submitted, so Google indexes the shop and its category pages faster.
+
 ## 2026-11-29
 
 - **New reel style:** daily reels now use a motion-first edit (3D card flip with motion
