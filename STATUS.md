@@ -32,6 +32,9 @@ Last checked: **2026-11-16**. Overall: **everything working** ✅
 - **1 Dec: Google Search Console set up** (URL-prefix property, Sanu's Google account,
   verified by the `google-site-verification` meta tag in `index.html`: never remove it).
   Sitemap submitted and read: 13 pages discovered. Check Pages/Performance there in a week or two.
+- **12 Dec: search check.** Site, robots.txt, sitemap and category pages all load (200), nothing
+  blocks Google, canonical + verification tag present. Not yet showing in web search results
+  (normal ~11 days in). Only Search Console shows Google's real indexing status.
 
 ## How to re-run this check
 
