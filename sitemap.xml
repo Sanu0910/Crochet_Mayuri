@@ -3,7 +3,19 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://mayurisyarntales.online/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
+    <image:image>
+      <image:loc>https://mayurisyarntales.online/images/new-piece-37.jpg</image:loc>
+      <image:title>New Piece</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://mayurisyarntales.online/images/new-piece-36.jpg</image:loc>
+      <image:title>New Piece</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://mayurisyarntales.online/images/new-piece-35.jpg</image:loc>
+      <image:title>New Piece</image:title>
+    </image:image>
     <image:image>
       <image:loc>https://mayurisyarntales.online/images/new-piece-34.jpg</image:loc>
       <image:title>New Piece</image:title>
