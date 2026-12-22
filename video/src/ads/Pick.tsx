@@ -44,12 +44,12 @@ import {
  * number someone comments.
  */
 
-const Num: React.FC<{ n: number; size: number; at?: number; kick?: number }> = ({
-  n,
-  size,
-  at = 0,
-  kick = 0,
-}) => {
+const Num: React.FC<{
+  n: number;
+  size: number;
+  at?: number;
+  kick?: number;
+}> = ({ n, size, at = 0, kick = 0 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({
@@ -82,7 +82,10 @@ const Num: React.FC<{ n: number; size: number; at?: number; kick?: number }> = (
 };
 
 /** Little progress row at the top: where we are in the line-up. */
-const Dots: React.FC<{ count: number; active: number }> = ({ count, active }) => (
+const Dots: React.FC<{ count: number; active: number }> = ({
+  count,
+  active,
+}) => (
   <div style={{ display: "flex", gap: 18, justifyContent: "center" }}>
     {Array.from({ length: count }, (_, i) => (
       <div
@@ -124,7 +127,13 @@ const Option: React.FC<{
       </AbsoluteFill>
       <AbsoluteFill>
         <Trail layers={4} lagInFrames={0.6} trailOpacity={0.3}>
-          <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingBottom: 130 }}>
+          <AbsoluteFill
+            style={{
+              alignItems: "center",
+              justifyContent: "center",
+              paddingBottom: 130,
+            }}
+          >
             <div
               style={{
                 position: "relative",
@@ -192,7 +201,10 @@ const Lineup: React.FC<{
   const gap = n === 4 ? 40 : 26;
   // the pointer starts tapping once every card has landed
   const settled = 10 + n * 4;
-  const step = beatIndex(frame, beats.filter((b) => b >= settled));
+  const step = beatIndex(
+    frame,
+    beats.filter((b) => b >= settled),
+  );
   const active = frame < settled || step < 0 ? -1 : step % n;
   const kick = beatPulse(frame, beats, 10);
   const pos = (i: number) => ({
@@ -377,7 +389,12 @@ const PickCta: React.FC<{
                 <Photo src={p.image} focus={p.focus[0]} zoom={1.3} />
               </div>
               <div style={{ position: "absolute", right: -18, bottom: -18 }}>
-                <Num n={i + 1} size={n === 4 ? 70 : 78} at={18 + i * 3} kick={kick} />
+                <Num
+                  n={i + 1}
+                  size={n === 4 ? 70 : 78}
+                  at={18 + i * 3}
+                  kick={kick}
+                />
               </div>
             </div>
           ))}
