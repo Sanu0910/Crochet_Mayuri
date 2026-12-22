@@ -45,7 +45,7 @@ export type Product = {
 /** Mirrors the PRODUCTS list in index.html — every photo gets its own scene. */
 export const PRODUCTS: readonly Product[] = [
   /* PRODUCTS:START */
-  { image: "new-piece-38.jpg", name: "New Piece", tag: "New" },
+  { image: "new-piece-38.jpg", name: "Scalloped Bangles, 6 Colours", tag: "Bangles" },
   { image: "new-piece-37.jpg", name: "Red & White Scalloped Bangles", tag: "Bangles" },
   { image: "new-piece-36.jpg", name: "Blue & White Scalloped Bangles", tag: "Bangles" },
   { image: "new-piece-35.jpg", name: "Coral & White Scalloped Bangles", tag: "Bangles" },
@@ -53,10 +53,8 @@ export const PRODUCTS: readonly Product[] = [
   { image: "new-piece-33.jpg", name: "Orange Lily Scrunchie", tag: "Scrunchies" },
   { image: "new-piece-32.jpg", name: "Pink Lily Scrunchie", tag: "Scrunchies" },
   { image: "new-piece-31.jpg", name: "Red Lily Scrunchie", tag: "Scrunchies" },
-  { image: "new-piece-30.jpg", name: "New Piece", tag: "New" },
+  { image: "new-piece-30.jpg", name: "Red Heart Bag Charm", tag: "Keychains" },
   { image: "new-piece-29.jpg", name: "Red Rose Hair Clips", tag: "Hair Clips" },
-  { image: "new-piece-28.jpg", name: "New Piece", tag: "New" },
-  { image: "new-piece-27.jpg", name: "New Piece", tag: "New" },
   { image: "new-piece-26.jpg", name: "Blue & Cream Bobble Coaster", tag: "Coasters" },
   { image: "new-piece-23.jpg", name: "Blue Flower Bookmark", tag: "Bookmarks" },
   { image: "new-piece-17.jpg", name: "Sunflower Bookmark", tag: "Bookmarks" },
