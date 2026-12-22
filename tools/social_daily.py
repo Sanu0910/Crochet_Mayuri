@@ -3,9 +3,12 @@
 Runs by itself (Windows Task Scheduler, see tools/install-social.ps1) at
 13:00 and 20:00 IST. No AI involved at run time: it picks the next piece from
 the live site, draws a poster with Pillow, posts it and tells the team.
+The evening run (after 17:00) posts a swipe carousel instead (tools/carousel.py),
+and so does any run once every piece has had its poster.
 
-  py tools/social_daily.py            # post the next piece now
+  py tools/social_daily.py            # post the next piece now (carousel after 17:00)
   py tools/social_daily.py --dry-run  # only make the poster, post nothing
+  ... --poster / --carousel           # force one kind
 
 Order: newest pieces first (top of the PRODUCTS list), skipping pieces still
 called "New Piece" or in the NEW group, never the same category twice in a
@@ -310,6 +313,10 @@ def esc(s: str) -> str:
 # ---------------------------------------------------------------- main
 def main() -> int:
     dry = "--dry-run" in sys.argv
+    # Evening slot (20:00) = a swipe carousel (tools/carousel.py); --poster / --carousel force one.
+    if "--carousel" in sys.argv or (dt.datetime.now(IST).hour >= 17 and "--poster" not in sys.argv):
+        import carousel
+        return carousel.main(["--dry-run"] if dry else [])
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"posted": {}}
     for pid in ALREADY_POSTED:
@@ -317,8 +324,9 @@ def main() -> int:
 
     p = pick(products(), state)
     if not p:
-        log("nothing left to post")
-        return 0
+        log("every piece has had its poster: posting a carousel instead")
+        import carousel
+        return carousel.main(["--dry-run"] if dry else [])
     img = poster(p)
     (STATE_DIR / "posters").mkdir(exist_ok=True)
     (STATE_DIR / "posters" / f"{p['id']}.jpg").write_bytes(img)

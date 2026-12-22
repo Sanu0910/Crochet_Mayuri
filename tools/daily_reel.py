@@ -5,7 +5,12 @@
   ... --hero <id>         pick the piece yourself
   ... --no-post           render only (review first)
 
-One piece a day, newest first, each piece once before any repeats; never the
+Two styles alternate day by day (--style forces one):
+- pick: "Pick one" (video/src/ads/Pick.tsx): 3 numbered pieces, a line-up with a
+  tapping pointer, "Comment your number"; the caption's "1️⃣ Name" lines let
+  tools/comment_replies.py DM the link for the number someone comments.
+- showcase: one piece, as described below.
+Pieces go newest first, each once before any repeats; never the
 same category two days running. The reel is a ~16 s 9:16 cut of the weekly
 "Showcase" ad (video/src/ads/Showcase.tsx): a punchy hook over a blurred
 close-up ("Handmade. Limited pieces."), the photo card whipping in on the
@@ -49,6 +54,18 @@ HOOKS = [
     ("Small batch.", "Big love."),
     ("One hook.", "One pair of hands."),
     ("Made to last.", "Made by hand."),
+    # interactive hooks: make people stay for the reveal and answer in the comments
+    ("Wait for it…", "the close-up."),
+    ("POV: your gift", "is handmade."),
+    ("Save this", "for your next gift."),
+]
+# "Pick one" reels (video/src/ads/Pick.tsx): hook, and the ask that opens the caption.
+PICK_HOOKS = [
+    (("Pick one.", "Only one."), "Which one would you pick?"),
+    (("Be honest:", "which one?"), "Be honest: which one would you pick?"),
+    (("Only one", "comes home."), "Only one comes home: which is it?"),
+    (("Which one", "is your vibe?"), "Which one's your vibe?"),
+    (("Gift or keep?", "Pick one."), "Which one would you gift (or keep)?"),
 ]
 DETAIL_LINES = [
     ("Limited pieces", "Every stitch by hand"),
@@ -81,6 +98,29 @@ def pick_hero(items: list[dict], state: dict, hero_id: str | None) -> dict:
     # every piece done once: start again with the pieces shown longest ago
     pool = fresh or sorted(ok, key=lambda p: state["reeled"].get(p["id"], ""))
     return next((p for p in pool if p["tag"] != state.get("last_tag")), pool[0])
+
+
+def pick_trio(items: list[dict], state: dict, n: int = 3) -> list[dict]:
+    """n pieces for a "Pick one" reel: same category when one has enough pieces
+    (a fairer choice), least recently reeled first, not yesterday's category."""
+    ok = [p for p in items if not p["name"].lower().startswith("new piece") and "-NEW-" not in p["sku"]]
+    seen = state["reeled"]
+    ok.sort(key=lambda p: (p["id"] in seen, seen.get(p["id"], "")))
+    by_tag: dict[str, list[dict]] = {}
+    for p in ok:
+        by_tag.setdefault(p["tag"], []).append(p)
+    groups = [g for t, g in by_tag.items() if len(g) >= n and t != state.get("last_tag")]
+    if groups:   # the category whose freshest pieces were reeled longest ago
+        best = min(groups, key=lambda g: [(q["id"] in seen, seen.get(q["id"], "")) for q in g[:n]])
+        return best[:n]
+    out, tags = [], set()
+    for p in ok:
+        if p["tag"] not in tags:
+            out.append(p)
+            tags.add(p["tag"])
+        if len(out) == n:
+            break
+    return out
 
 
 def pick_track(state: dict, today: str, cache: dict) -> tuple[dict, dict]:
@@ -169,6 +209,7 @@ def main() -> int:
     ap.add_argument("--hero")
     ap.add_argument("--at", default=DEFAULT_AT, help="post time today, HH:MM IST")
     ap.add_argument("--no-post", action="store_true")
+    ap.add_argument("--style", choices=["pick", "showcase"], help="default: alternate day by day")
     ap.add_argument("--trial", action="store_true",
                     help="Instagram Trial Reel (non-followers first), own rotation from the OLDEST piece, "
                          "Instagram only")
@@ -199,29 +240,46 @@ def main() -> int:
         # rarely meet, and never feature the piece of today's main reel.
         main_today = {pid for pid, d in load_state(DAILY_STATE)["reeled"].items() if d == today}
         items = [p for p in reversed(items) if p["id"] not in main_today]
-    hero = pick_hero(items, state, args.hero)
+    # Styles alternate day by day: "pick" (3 numbered pieces, comment your number)
+    # and "showcase" (one piece, motion-first). --hero always means showcase.
+    style = args.style or ("showcase" if args.hero or state.get("last_style") == "pick" else "pick")
     track, a = pick_track(state, today, cache)
     cache_path.write_text(json.dumps(cache, indent=1), encoding="utf-8")
     day_no = now.date().toordinal() + (3 if args.trial else 0)   # different hook from the main reel
-    plan = plan_daily(hero, track, a, day_no)
-    w.log(f"{today} {kind}: {hero['name']} with {track['title']}, {plan['durationInFrames'] / w.FPS:.1f} s")
+    if style == "pick":
+        trio = pick_trio(items, state)
+        hook, ask = PICK_HOOKS[day_no % len(PICK_HOOKS)]
+        plan = w.plan_pick(trio, track, a, hook, ["Which one is yours?", "Comment 1, 2 or 3 👇"],
+                           ["Comment your number", "We'll DM you the order link 💌"])
+        featured, hero = trio, trio[0]
+        name = " / ".join(p["name"] for p in trio)
+    else:
+        hero = pick_hero(items, state, args.hero)
+        plan = plan_daily(hero, track, a, day_no)
+        featured, name = [hero], hero["name"]
+    w.log(f"{today} {kind} ({style}): {name} with {track['title']}, {plan['durationInFrames'] / w.FPS:.1f} s")
 
     props = w.VIDEO / "out" / "weekly" / f"daily-{today}{'-trial' if args.trial else ''}.json"
     props.parent.mkdir(parents=True, exist_ok=True)
     props.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
-    slug = re.sub(r"[^a-z0-9]+", "-", hero["name"].lower()).strip("-")
+    slug = "pick-one" if style == "pick" else re.sub(r"[^a-z0-9]+", "-", hero["name"].lower()).strip("-")
     mp4, cover = out_dir / f"reel-{slug}.mp4", out_dir / f"reel-{slug}-cover.jpg"
-    w.render("AdReel", mp4, props)          # motion-first style (video/src/ads/Reel.tsx)
+    # motion-first styles: video/src/ads/Pick.tsx and Reel.tsx
+    w.render("AdPick" if style == "pick" else "AdReel", mp4, props)
     w.still("AdCover", props, cover)
     checks = w.qc(plan, mp4)
     w.log("\n".join("  " + c for c in checks))
 
-    ig, fb = daily_captions(plan, hero, day_no)
+    if style == "pick":
+        c = w.pick_captions(plan, ask)
+        ig, fb = c["ig"], c["fb"]
+    else:
+        ig, fb = daily_captions(plan, hero, day_no)
     (out_dir / "instagram.txt").write_text(ig, encoding="utf-8")
     (out_dir / "facebook.txt").write_text(fb, encoding="utf-8")
     if not all(x.startswith("PASS") for x in checks):
         w.log("a check failed: not posting")
-        note(f"🎬 Today's reel ({hero['name']}) failed a check and was not posted. "
+        note(f"🎬 Today's reel ({name}) failed a check and was not posted. "
              f"Files: Videos\\Mayuriz Weekly\\daily\\{today}")
         return 1
     if args.no_post:
@@ -238,13 +296,14 @@ def main() -> int:
     r = subprocess.run(cmd)
     if r.returncode:
         w.log(f"posting failed ({r.returncode})")
-        note(f"🎬 Today's {kind} ({hero['name']}) could not be posted. See %LOCALAPPDATA%\\MayurizVideo\\daily.log")
+        note(f"🎬 Today's {kind} ({name}) could not be posted. See %LOCALAPPDATA%\\MayurizVideo\\daily.log")
         return r.returncode
-    state["reeled"][hero["id"]] = today
+    for p in featured:
+        state["reeled"][p["id"]] = today
     state["music"][track["id"]] = today
-    state["last_tag"], state["last_day"] = hero["tag"], today
+    state["last_tag"], state["last_day"], state["last_style"] = hero["tag"], today, style
     state_path.write_text(json.dumps(state, indent=1), encoding="utf-8")
-    w.log(f"posted {kind}: {hero['name']}")
+    w.log(f"posted {kind} ({style}): {name}")
     return 0
 
 

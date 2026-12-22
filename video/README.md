@@ -66,16 +66,20 @@ scrubbed and timed on its own.
 
 ## Weekly promo ads (9:16, with music)
 
-Two vertical 1080×1920 ads a week, made by `tools/weekly_video.py`:
+Two vertical 1080×1920 ads a week, made by `tools/weekly_video.py` (since 22 Dec 2026
+in the new interactive look, same approved music):
 
-- **AdShowcase** (Video 1, midweek): one hero piece. A hook over a blurred
-  macro, the product card whipping in on the music's drop, two close-ups,
-  "handmade by Mayuri" lines, the full logo with the tagline, then the call to
-  action with the website.
-- **AdCreative** (Video 2, weekend): a fast gift edit. Kinetic hook words on
-  the beat, up to 6 polaroid cards whipping in, a gift collage, the brand
-  sting and a red call to action.
+- **Video 1** (Wednesday 11:00), rendered with `AdReel`: one hero piece, the
+  motion-first look of the daily reel. Hook, the card revealed on the music's
+  drop, two close-ups, brand, then "Comment LINK and we'll DM you the order link".
+- **Video 2** (Saturday 11:00), rendered with `AdPick` (`src/ads/Pick.tsx`):
+  "Which one would you gift?". 4 pieces, each with a big number, then all four
+  side by side while a pointer taps through them on the beat, then "Comment
+  your number". The caption lists them as `1️⃣ Name`, and
+  `tools/comment_replies.py` DMs the link for the number someone comments.
 - **AdCover**: the Reel cover still.
+- `AdShowcase` and `AdCreative` (the first look) are still registered and can
+  be rendered by hand.
 
 The Python script does the planning. It picks the products (newest, never
 featured before), picks a licence-approved track from `tools/video_music.json`,
@@ -95,8 +99,10 @@ winget install Gyan.FFmpeg          # full ffmpeg (Remotion's bundled one can't 
 #   --plan-only  plan + captions, no render   --week 2026-W48   --hero <id>   --products id,id,...
 ```
 
-Output goes to `%USERPROFILE%\Videos\Mayuriz Weekly\<week>\`. Nothing is
-posted automatically.
+Output goes to `%USERPROFILE%\Videos\Mayuriz Weekly\<week>\`, with
+`video-N-instagram.txt` / `-facebook.txt` captions and `video-N-qc.json`.
+`weekly_video.py --post 1|2` posts a video (only if every check passed, only
+once); `tools/install-weekly-video.ps1` sets up the Wednesday and Saturday tasks.
 
 - **Music is never committed.** It lives in `%USERPROFILE%\Music\Copyright Free Music`.
   Only tracks under `approved` in `tools/video_music.json` are used, each with
@@ -111,17 +117,23 @@ posted automatically.
 
 ## Daily product reel (9:16, posted)
 
-`tools/daily_reel.py` makes one ~16 s reel a day with the motion-first `AdReel`
-composition (`src/ads/Reel.tsx`): everything drifts on organic noise
-(`@remotion/noise`), a yarn thread draws itself through the reel (`@remotion/paths`),
-the product card flips in in 3D with a motion trail (`@remotion/motion-blur`),
-sparkles burst on the drop (`@remotion/shapes`), scenes change with iris/diagonal
-wipes, and the product code shows big. Scenes: hook ("Handmade. Limited pieces."), the piece revealed on the
-drop, a close-up with a scarcity line, the brand, then "Limited Pieces. Order
-Yours!". One piece per day (newest first, each once before repeats, never the
-same category twice running), a different approved showcase track each day.
-If every quality check passes, `tools/post_video.py` posts it to Instagram and
-Facebook at 18:00 IST and tells the team on Telegram.
+`tools/daily_reel.py` makes one ~16 s reel a day. Two styles alternate day by day:
+
+- **pick** (`AdPick`, `src/ads/Pick.tsx`): "Pick one. Only one." 3 pieces
+  (same category when it has enough, least recently shown), each with a big
+  number, then the line-up with a tapping pointer, then "Comment your number".
+  Caption: `1️⃣ Name` lines, so a comment "2" gets piece 2's link by DM.
+- **showcase** (`AdReel`, `src/ads/Reel.tsx`, motion-first): everything drifts on
+  organic noise (`@remotion/noise`), a yarn thread draws itself (`@remotion/paths`),
+  the card flips in in 3D with a motion trail (`@remotion/motion-blur`), sparkles
+  burst on the drop (`@remotion/shapes`), iris/diagonal wipes, the product code
+  shows big. Hook (now also "Wait for it… the close-up." / "POV: your gift is
+  handmade."), the reveal on the drop, a close-up, the brand, "Comment LINK".
+
+Pieces: newest first, each once before repeats, never the same category twice
+running; a different approved showcase track each day (`--style pick|showcase`
+forces one). If every quality check passes, `tools/post_video.py` posts it to
+Instagram and Facebook at 18:00 IST and tells the team on Telegram.
 
 ```powershell
 pwsh tools\install-daily-reel.ps1          # daily: render 16:45, post 18:00

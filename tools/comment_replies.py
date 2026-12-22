@@ -50,6 +50,32 @@ def graph_post(path: str, token: str, body: dict) -> dict:
         raise RuntimeError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}") from None
 
 
+NUMBERED_LINE = re.compile(r"^\s*([1-9])(?:️?⃣|[.):\-])\s*(.+?)\s*$")
+
+
+def numbered_pieces(caption: str, items: list[dict]) -> dict[int, dict]:
+    """{1: piece, 2: piece, ...} from caption lines like "1️⃣ Rose Claw Clip"
+    (carousels and pick-one reels list their pieces this way)."""
+    out = {}
+    for line in (caption or "").splitlines():
+        m = NUMBERED_LINE.match(line)
+        if not m:
+            continue
+        name = m.group(2).lower()
+        hit = [p for p in items if p["name"] and p["name"].lower() == name] or \
+              [p for p in items if p["name"] and p["name"].lower() in name]
+        if hit:
+            out[int(m.group(1))] = max(hit, key=lambda p: len(p["name"]))
+    return out
+
+
+def wanted_number(text: str) -> int | None:
+    """A comment that is just a number ("2", "#3", "no 4", "2️⃣❤️", "1!!") -> that number."""
+    t = re.sub(r"[^\w\s]", " ", (text or "").replace("⃣", "")).lower().split()
+    t = [w for w in t if w not in ("no", "number", "num", "option", "pick", "please", "pls")]
+    return int(t[0]) if len(t) == 1 and re.fullmatch(r"[1-9]", t[0]) else None
+
+
 def link_for(caption: str, items: list[dict]) -> tuple[str, str | None]:
     """(order link, piece name) for the piece a post is about: its name opens the caption."""
     lines = (caption or "").strip().splitlines()
@@ -81,13 +107,24 @@ def main() -> int:
         for c in comments:
             if c["id"] in state["answered"] or c.get("username") == SHOP_USERNAME:
                 continue
-            if not WANTS_LINK.search(c.get("text") or ""):
+            listed = numbered_pieces(m.get("caption", ""), items)
+            n = wanted_number(c.get("text") or "")
+            if n in listed:                      # "2" on a carousel / pick-one reel
+                p = listed[n]
+                url, piece = f"{s.SITE}?order={p['id']}#order", p["name"]
+            elif WANTS_LINK.search(c.get("text") or ""):
+                url, piece = link_for(m.get("caption", ""), items)
+            else:
                 continue
-            url, piece = link_for(m.get("caption", ""), items)
             what = f"the {piece}" if piece else "our handmade pieces"
-            dm = (f"Hi! 🧶 Here's the link for {what}:\n{url}\n\n"
-                  "Every piece is crocheted by hand by Mayuri and made to order. "
-                  "Tell us your colour and we'll take it from there. 💌")
+            if piece is None and listed:         # "LINK" on a numbered post: all its pieces
+                dm = ("Hi! 🧶 Here are the links:\n" +
+                      "\n".join(f"{k}. {p['name']}: {s.SITE}?order={p['id']}#order" for k, p in sorted(listed.items())) +
+                      "\n\nEvery piece is crocheted by hand by Mayuri and made to order. 💌")
+            else:
+                dm = (f"Hi! 🧶 Here's the link for {what}:\n{url}\n\n"
+                      "Every piece is crocheted by hand by Mayuri and made to order. "
+                      "Tell us your colour and we'll take it from there. 💌")
             if dry:
                 print(f"[dry-run] @{c.get('username')}: {c.get('text')!r} -> DM {url}")
                 continue

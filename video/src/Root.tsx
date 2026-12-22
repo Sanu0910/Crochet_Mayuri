@@ -10,6 +10,7 @@ import { Showcase } from "./ads/Showcase";
 import { Creative } from "./ads/Creative";
 import { Cover } from "./ads/Cover";
 import { Reel } from "./ads/Reel";
+import { Pick } from "./ads/Pick";
 import type { AdPlan } from "./ads/types";
 
 const WIDTH = 1080;
@@ -112,6 +113,16 @@ export const RemotionRoot: React.FC = () => {
           id="AdReel"
           component={Reel}
           defaultProps={SAMPLE_PLAN}
+          calculateMetadata={adMetadata}
+          durationInFrames={300}
+          fps={FPS}
+          width={1080}
+          height={1920}
+        />
+        <Composition
+          id="AdPick"
+          component={Pick}
+          defaultProps={{ ...SAMPLE_PLAN, variant: "pick" as const }}
           calculateMetadata={adMetadata}
           durationInFrames={300}
           fps={FPS}

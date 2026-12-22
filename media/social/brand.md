@@ -26,7 +26,11 @@ Read by the instagram-skill before making any post (Step 1). Keep it current.
 - Instagram: link in bio only once the bio has the website; max 5 hashtags.
 
 ## Posting
-- Daily automatic posts: `tools/social_daily.py` (one product photo poster per post, 13:00 and 20:00 IST).
+- Daily automatic posts: `tools/social_daily.py`: a product poster at 13:00, a swipe carousel at 20:00
+  (`tools/carousel.py`: "Which one's your vibe?" 1-4, a close-up story, or "A gift for every kind of
+  friend"). Reels at 18:00 (`tools/daily_reel.py`), weekly ads Wed + Sat 11:00 (`tools/weekly_video.py`).
+- Interactive asks: "Comment LINK" (one piece) or "Comment your number" (numbered posts, caption lines
+  `1️⃣ Name`); `tools/comment_replies.py` DMs the right order link either way.
 - Instagram: Graph API (keys in `.mayuriz/meta.env`).
 - Facebook: WoopSocial (Meta app posts stay hidden while the MayuriZ app is unpublished).
 - After each post: Telegram note to the team with links and any open to-dos.

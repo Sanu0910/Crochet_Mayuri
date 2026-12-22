@@ -4,9 +4,16 @@
   <venv>\\python.exe tools\\weekly_video.py --plan-only   # plan + content pack, no render
   ... --week 2026-W48 --hero <product-id> --products id1,id2,...
 
-Video 1 "Showcase" (midweek): one hero piece, revealed on the music's drop,
-macro close-ups, what makes it special, brand, call to action.
-Video 2 "Creative" (weekend): fast gift-minded montage of up to 6 pieces.
+Video 1 "Showcase" (Wednesday 11:00): one hero piece in the motion-first look
+(video/src/ads/Reel.tsx): revealed on the music's drop, close-ups, brand, then
+"Comment LINK and we'll DM you the order link".
+Video 2 "Pick one" (Saturday 11:00): "Which one would you gift?", 4 numbered
+pieces (video/src/ads/Pick.tsx); people comment a number and
+tools/comment_replies.py DMs them that piece's link.
+
+  ... --post 1|2     post that video of this week now (Instagram + Facebook); run by
+                     the tasks from tools/install-weekly-video.ps1. Only posts a
+                     video whose quality checks all passed, and only once.
 
 How it works: products come from the PRODUCTS list in index.html (newest
 first, never featured before). Music comes only from the licence-checked list
@@ -19,7 +26,7 @@ and content.md gets storyboard, captions, hashtags and the schedule.
 Needs: numpy + pillow (venv at %LOCALAPPDATA%\\MayurizVideo\\venv, see
 video/README.md), video/node_modules (npm install), the music files on the PC.
 Output: %USERPROFILE%\\Videos\\Mayuriz Weekly\\<week>\\   State: %LOCALAPPDATA%\\MayurizVideo\\
-Nothing is posted: the files are for review first.
+Rendering never posts; --post does (see above).
 """
 from __future__ import annotations
 
@@ -361,16 +368,15 @@ def plan_showcase(hero: dict, track: dict, a: dict, week_no: int) -> dict:
     reveal_at = snap(beats, round(hook_s * FPS), 45) if beats else 90
     accents = accents_from(beats, onset, reveal_at, min(1.0, start))
     hook = SHOWCASE_HOOKS[week_no % len(SHOWCASE_HOOKS)]
-    first_sentence = re.split(r"(?<=[.!?])\s+", hero["desc"].strip())[0]
-    if len(first_sentence) > 78:
-        first_sentence = first_sentence[:75].rsplit(" ", 1)[0] + "…"
+    # Rendered with the motion-first AdReel (Reel.tsx), which has no "features" scene.
     steps = [
         ("reveal", 4.6, [hero["name"], f"{hero['tag']} · Handmade"], {"direction": "right"}),
         ("detail", 2.8, ["Close-up", "Every stitch by hand"], {"focus": 0, "direction": "up"}),
         ("detail", 2.8, ["Made to order", "Crafted just for you"], {"focus": 1, "direction": "left"}),
-        ("features", 3.6, ["Handmade by Mayuri", "Made to order in India", first_sentence], {}),
         ("brand", 5.0, [TAGLINE, "Handmade crochet · made to order"], {}),
-        ("cta", 5.6, ["Find Your Handmade Favourite!", "Explore the Collection | Shop Now", EMAIL], {}),
+        # last line = the comment-to-get-the-link ask (tools/comment_replies.py sends the link)
+        ("cta", 5.6, ["Find Your Handmade Favourite!", "Explore the Collection | Shop Now",
+                      "💬 Comment LINK and we'll DM you the order link"], {}),
     ]
     scenes = [{"kind": "hook", "from": 0, "duration": reveal_at, "text": list(hook), "product": 0}]
     cursor = reveal_at
@@ -424,6 +430,60 @@ def plan_creative(items: list[dict], track: dict, a: dict, week_no: int) -> dict
                    "text": ["Find Your Handmade Favourite!", "Explore the Collection | Shop Now", EMAIL]})
     return finish_plan("creative", scenes, items, beats, accents, track, start, bpm,
                        cover={"title": "Handmade Gift Edit", "kicker": "little treasures, made by hand", "product": 0})
+
+
+def plan_pick(items: list[dict], track: dict, a: dict, hook: tuple[str, str], lineup: list[str],
+              cta: list[str], min_frames: int = 15 * FPS + 6) -> dict:
+    """"Pick one" (video/src/ads/Pick.tsx): hook, each piece numbered on its own,
+    all of them side by side with a pointer tapping on the beat, then the
+    comment-your-number ask. Every cut lands on a beat; piece 1 lands on the drop."""
+    path = MUSIC_DIR / track["file"]
+    hook_s = 2.4
+    start = a["drop"] - hook_s if a["drop"] and a["drop"] >= hook_s else a["first_loud"]
+    beats, bpm, onset = beat_grid(path, start, 32)
+    first = snap(beats, round(hook_s * FPS), 45) if beats else 72
+    accents = accents_from(beats, onset, first, min(1.0, start))
+    per = 2.0 if len(items) <= 3 else 1.8
+    scenes = [{"kind": "hook", "from": 0, "duration": first, "text": list(hook), "product": 0}]
+    cursor = first
+    for i, p in enumerate(items):
+        end = snap(beats, cursor + round(per * FPS), cursor + round(per * FPS * 0.7))
+        scenes.append({"kind": "option", "from": cursor, "duration": end - cursor, "text": [p["name"]],
+                       "product": i, "direction": ["right", "left"][i % 2]})
+        cursor = end
+    end = snap(beats, cursor + round(3.6 * FPS), cursor + round(3.0 * FPS))
+    scenes.append({"kind": "lineup", "from": cursor, "duration": end - cursor, "text": lineup})
+    cursor = end
+    end = min(max(cursor + round(4.0 * FPS), min_frames), MAX_FRAMES)
+    scenes.append({"kind": "cta", "from": cursor, "duration": end - cursor, "text": cta})
+    return finish_plan("pick", scenes, items, beats, accents, track, start, bpm,
+                       cover={"title": hook[0] + " " + hook[1], "kicker": "Comment your number", "product": 0})
+
+
+def pick_captions(plan: dict, ask: str) -> dict:
+    """Numbered "1️⃣ Name" lines: tools/comment_replies.py maps a comment "2" to piece 2."""
+    credit = plan["_meta"]["track"]["credit"]
+    items = plan["products"]
+    nums = "\n".join(f"{i + 1}️⃣ {p['name']}" for i, p in enumerate(items))
+    links = "\n".join(f"{i + 1}. {p['name']}: {product_link(p)}" for i, p in enumerate(items))
+    n = len(items)
+    choice = ", ".join(str(i) for i in range(1, n)) + f" or {n}"
+    tag = (TAG_HASHTAGS.get(items[0]["tag"], "#giftideas").split()[0]
+           if len({p["tag"] for p in items}) == 1 else "#giftideas")
+    return {
+        "title": f"{ask} {choice}?",
+        "ig": (f"{ask} {choice}? 👇\n\n{nums}\n\n💬 Comment your number and we'll DM you the order link.\n"
+               f"👯 Send this to the friend who'd pick the same one.\n\n"
+               f"All crocheted by hand by Mayuri, made to order in India: only a few get made.\n"
+               f"{WEBSITE}\n📩 {EMAIL}\n\n{credit}\n\n#crochet #handmadeinindia #mayuriz #limitededition {tag}"),
+        "fb": (f"{ask} {choice}? 👇\n\n{nums}\n\nTell us your number in the comments!\n\nOrder links:\n{links}\n\n"
+               f"Crocheted by hand by Mayuri, made to order in India.\n📩 {EMAIL}\n\n{credit}"),
+        "yt_title": f"{ask} {choice}? 🧶 Handmade Crochet | {BRAND_FULL} #shorts",
+        "yt_desc": (f"{', '.join(p['name'] for p in items)}: crocheted by hand by Mayuri, made to order in India.\n\n"
+                    f"{links}\n\n{TAGLINE}\n\n{credit}\n\n#crochet #handmade #shorts"),
+        "cta": "Comment your number → order links:\n" + links,
+        "link": SITE,
+    }
 
 
 def finish_plan(variant, scenes, products, beats, accents, track, start, bpm, cover) -> dict:
@@ -527,6 +587,10 @@ def scene_notes(s: dict, plan: dict) -> tuple[str, str]:
         ("creative", "collage"): "All pieces pop into a 2×3 grid every half-beat; red ribbon banner slams across.",
         ("creative", "brand"): "Short Mayuri'z logo springs in, yarn-colour dots orbit and pulse, tagline rises.",
         ("creative", "cta"): "Red screen: words slam in on the beats, white website pill kicks, product strip scrolls.",
+        ("pick", "hook"): "Close-up of piece 1 drifting under a dark shade; the hook pops in word by word.",
+        ("pick", "option"): f"{p}: card whips in with a motion trail, a big red number spins in, progress dots on top.",
+        ("pick", "lineup"): "All pieces side by side, numbered; a pointer taps through them on every beat; 'Comment 1-4' pill.",
+        ("pick", "cta"): "Red screen: 'Comment your number', round numbered thumbnails, website pill kicks on the beat.",
     }.get((v, k), "")
     transition = {
         "hook": "white flash cut on the drop" if v == "showcase" else "hard cut on the beat",
@@ -578,7 +642,8 @@ def captions(plan: dict, hero: dict | None) -> dict:
         return {
             "title": f"{p['name']} | Handmade Crochet",
             "ig": (f"{p['name']} 🧶\n\n{desc}\n\nEvery piece is crocheted by hand by Mayuri and made to order, "
-                   f"just for you.\n\nFind your handmade favourite: {WEBSITE}\n📩 {EMAIL}\n\n{credit}\n\n"
+                   f"just for you.\n\n💬 Comment LINK and we'll DM you the order link.\n"
+                   f"🔖 Save it for your next gift.\n\nFind your handmade favourite: {WEBSITE}\n📩 {EMAIL}\n\n{credit}\n\n"
                    f"#crochet #handmadeinindia #mayuriz {tags}"),
             "fb": (f"{p['name']} 🧶\n\n{desc}\n\nCrocheted by hand by Mayuri, made to order in India.\n"
                    f"Order this piece: {product_link(p)}\n📩 {EMAIL}\n\n{credit}"),
@@ -606,6 +671,13 @@ def captions(plan: dict, hero: dict | None) -> dict:
     }
 
 
+GIFT_ASK = "Which one would you gift?"
+
+
+def video_captions(plan: dict, hero: dict | None) -> dict:
+    return pick_captions(plan, GIFT_ASK) if plan["variant"] == "pick" else captions(plan, hero)
+
+
 def alt_hooks(variant: str, week_no: int) -> list[str]:
     bank = SHOWCASE_HOOKS if variant == "showcase" else CREATIVE_HOOKS
     used = week_no % len(bank)
@@ -616,7 +688,8 @@ def schedule(week: str) -> tuple[dt.datetime, dt.datetime]:
     y, n = week.split("-W")
     wed = dt.date.fromisocalendar(int(y), int(n), 3)
     sat = dt.date.fromisocalendar(int(y), int(n), 6)
-    return (dt.datetime.combine(wed, dt.time(18, 30), IST), dt.datetime.combine(sat, dt.time(11, 0), IST))
+    # 11:00: clear of the daily 13:00 poster, 18:00 reel and 20:00 carousel
+    return (dt.datetime.combine(wed, dt.time(11, 0), IST), dt.datetime.combine(sat, dt.time(11, 0), IST))
 
 
 def content_pack(week: str, week_no: int, plans: list[dict], hero: dict, files: dict, qcs: list[list[str]]) -> str:
@@ -626,7 +699,7 @@ def content_pack(week: str, week_no: int, plans: list[dict], hero: dict, files: 
            "## Weekly summary and publishing schedule\n",
            "| Video | Featuring | Publish (IST) | Length | Music |", "|---|---|---|---|---|"]
     for i, (pl, t) in enumerate(zip(plans, when), 1):
-        out.append(f"| {i}. {'Product ad (craftsmanship)' if i == 1 else 'Creative ad (gifting)'} | "
+        out.append(f"| {i}. {'Product ad (craftsmanship)' if i == 1 else 'Pick-one ad (gifting, comments)'} | "
                    f"{hero['name'] if i == 1 else ', '.join(p['name'] for p in pl['products'])} | "
                    f"{t.strftime('%a %d %b, %H:%M')} | {pl['durationInFrames'] / FPS:.1f} s | {pl['_meta']['track']['title']} |")
     out.append("\nWhy these times: there isn't enough Instagram/Facebook history yet for real audience analytics "
@@ -636,7 +709,7 @@ def content_pack(week: str, week_no: int, plans: list[dict], hero: dict, files: 
     out.append("Music licence: both tracks are by Kevin MacLeod, CC BY 4.0. Commercial use is allowed **with the "
                "credit line**, which is already inside every caption below; keep it when posting.\n")
     for i, pl in enumerate(plans, 1):
-        c = captions(pl, hero if i == 1 else None)
+        c = video_captions(pl, hero if i == 1 else None)
         f = files.get(i, {})
         out += [f"\n---\n\n## VIDEO 0{i}: {'Product Advertisement' if i == 1 else 'Creative Product Advertisement'}\n",
                 f"**1. Title:** {c['title']}\n",
@@ -661,6 +734,43 @@ def content_pack(week: str, week_no: int, plans: list[dict], hero: dict, files: 
     return "\n".join(out)
 
 
+# ------------------------------------------------------------------ posting
+def post_week_video(week: str, n: int) -> int:
+    """Post video n of `week` now with tools/post_video.py (Instagram + Facebook,
+    tells the team). Only if it rendered, passed every check and wasn't posted yet."""
+    out_dir = OUT_ROOT / week
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    key = f"{week}-v{n}"
+    if key in state.get("posted", {}):
+        log(f"{key} already posted")
+        return 0
+    mp4s = sorted(out_dir.glob(f"video-{n}-*.mp4"))
+    qc_file = out_dir / f"video-{n}-qc.json"
+    if not qc_file.exists():   # not rendered, or rendered before auto-posting (22 Dec 2026)
+        log(f"{key}: nothing rendered for auto-posting in {out_dir}; skipping")
+        return 0
+    checks = json.loads(qc_file.read_text(encoding="utf-8"))
+    if not mp4s or not checks or not all(c.startswith("PASS") for c in checks):
+        log(f"{key}: no video that passed its checks in {out_dir}; not posting")
+        try:
+            import social_daily
+            social_daily.telegram(f"🎬 Weekly video {n} ({week}) was not posted: no video that passed its "
+                                  f"checks. See Videos\\Mayuriz Weekly\\{week}")
+        except Exception as exc:
+            log(f"telegram note skipped: {exc}")
+        return 1
+    r = subprocess.run([sys.executable, "-X", "utf8", str(REPO / "tools" / "post_video.py"), str(mp4s[0]),
+                        "--ig", str(out_dir / f"video-{n}-instagram.txt"),
+                        "--fb", str(out_dir / f"video-{n}-facebook.txt")])
+    if r.returncode:
+        log(f"{key}: posting failed ({r.returncode})")
+        return r.returncode
+    state.setdefault("posted", {})[key] = dt.datetime.now(IST).isoformat(timespec="seconds")
+    STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")
+    log(f"{key}: posted {mp4s[0].name}")
+    return 0
+
+
 # ------------------------------------------------------------------ main
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -669,11 +779,14 @@ def main() -> int:
     ap.add_argument("--products", help="comma-separated ids for video 2")
     ap.add_argument("--plan-only", action="store_true")
     ap.add_argument("--no-state", action="store_true", help="don't mark products/music as used")
+    ap.add_argument("--post", type=int, choices=[1, 2], help="post video 1 or 2 of this week now")
     args = ap.parse_args()
 
     tomorrow = dt.datetime.now(IST).date() + dt.timedelta(days=1)
     iso = tomorrow.isocalendar()
     week = args.week or f"{iso[0]}-W{iso[1]:02d}"
+    if args.post:
+        return post_week_video(week, args.post)
     week_no = int(week.split("-W")[1])
     out_dir = OUT_ROOT / week
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -697,10 +810,17 @@ def main() -> int:
     cache_path.write_text(json.dumps(cache, indent=1), encoding="utf-8")
     log(f"  -> video 1: {t1['title']}   video 2: {t2['title']}")
 
-    plans = [plan_showcase(hero, t1, a1, week_no), plan_creative(montage, t2, a2, week_no)]
+    plans = [plan_showcase(hero, t1, a1, week_no),
+             plan_pick(montage[:4], t2, a2, ("Which one", "would you gift?"),
+                       ["Which one would you gift?", "Comment 1, 2, 3 or 4 👇"],
+                       ["Comment your number", "We'll DM you the order link 💌"])]
     files, qcs = {}, []
-    for i, (pl, comp) in enumerate(zip(plans, ["AdShowcase", "AdCreative"]), 1):
-        slug = "product-ad" if i == 1 else "creative-ad"
+    # New look: motion-first AdReel for the hero piece, interactive AdPick for the gift edit.
+    for i, (pl, comp) in enumerate(zip(plans, ["AdReel", "AdPick"]), 1):
+        slug = "product-ad" if i == 1 else "pick-one-ad"
+        c = video_captions(pl, hero if i == 1 else None)
+        (out_dir / f"video-{i}-instagram.txt").write_text(c["ig"], encoding="utf-8")
+        (out_dir / f"video-{i}-facebook.txt").write_text(c["fb"], encoding="utf-8")
         props = VIDEO / "out" / "weekly" / f"{week}-v{i}.json"
         props.parent.mkdir(parents=True, exist_ok=True)
         props.write_text(json.dumps(pl, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -719,6 +839,7 @@ def main() -> int:
         still("AdCover", props, cover)
         qcs.append(qc(pl, mp4))
         log("\n".join("  " + q for q in qcs[-1]))
+        (out_dir / f"video-{i}-qc.json").write_text(json.dumps(qcs[-1], indent=1), encoding="utf-8")
 
     (out_dir / "content.md").write_text(content_pack(week, week_no, plans, hero, files, qcs), encoding="utf-8")
     if not args.plan_only and not args.no_state and all(q.startswith("PASS") for qq in qcs for q in qq):
@@ -732,8 +853,9 @@ def main() -> int:
         ok = all(q.startswith("PASS") for qq in qcs for q in qq)
         wed, sat = schedule(week)
         note = (f"🎬 {week} promo videos {'are ready' if ok else 'need a look (a check failed)'}.\n"
-                f"1. {hero['name']} (post {wed.strftime('%a %H:%M')})\n"
-                f"2. Gift edit, {len(plans[1]['products'])} pieces (post {sat.strftime('%a %H:%M')})\n"
+                f"1. {hero['name']} (posts itself {wed.strftime('%a %H:%M')})\n"
+                f"2. Pick one: which would you gift? {len(plans[1]['products'])} pieces "
+                f"(posts itself {sat.strftime('%a %H:%M')})\n"
                 f"Videos, covers and captions are on the PC: Videos\\Mayuriz Weekly\\{week}")
         try:
             sys.path.insert(0, str(REPO / "tools"))

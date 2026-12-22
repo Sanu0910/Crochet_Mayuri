@@ -2,6 +2,21 @@
 
 A short, dated record of updates to this site. Newest first.
 
+## 2026-12-22
+
+- **New interactive posts for more reach (same approved music):**
+  - **Swipe carousels** every evening at 20:00 instead of the second poster, in three
+    rotating styles: "Which one's your vibe? 1-4", a close-up story of one piece, and
+    "A gift for every kind of friend".
+  - **"Pick one" reels:** 3 numbered pieces, a line-up with a tapping pointer and
+    "Comment your number". They alternate daily with the one-piece reel, which gets
+    new hooks ("Wait for it… the close-up.", "POV: your gift is handmade.").
+  - **Weekly ads in the new look:** Video 1 in the motion-first style with "Comment
+    LINK", Video 2 a 4-piece "Which one would you gift?". Both now post themselves
+    (Wednesday and Saturday, 11:00).
+  - **Comment a number, get the link:** commenting "2" on a numbered post gets a DM with
+    piece 2's order link.
+
 ## 2026-12-01
 
 - **Google Search Console:** the site is verified and the sitemap (13 pages + product

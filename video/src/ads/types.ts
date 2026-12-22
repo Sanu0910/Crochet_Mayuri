@@ -26,7 +26,10 @@ export type SceneKind =
   | "brand"
   | "cta"
   | "flash"
-  | "collage";
+  | "collage"
+  /** Pick-one reel (Pick.tsx): one numbered piece, then all of them side by side. */
+  | "option"
+  | "lineup";
 
 export type AdScene = {
   readonly kind: SceneKind;
@@ -42,7 +45,7 @@ export type AdScene = {
 };
 
 export type AdPlan = {
-  readonly variant: "showcase" | "creative";
+  readonly variant: "showcase" | "creative" | "pick";
   readonly durationInFrames: number;
   readonly website: string;
   readonly email: string;
