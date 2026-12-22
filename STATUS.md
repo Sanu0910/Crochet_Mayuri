@@ -32,6 +32,11 @@ Last checked: **2026-11-16**. Overall: **everything working** ✅
 - **1 Dec: Google Search Console set up** (URL-prefix property, Sanu's Google account,
   verified by the `google-site-verification` meta tag in `index.html`: never remove it).
   Sitemap submitted and read: 13 pages discovered. Check Pages/Performance there in a week or two.
+- **22 Dec: new interactive posts live.** 20:00 = swipe carousel (`tools/carousel.py`), daily reel
+  alternates "Pick one" / showcase, weekly ads post themselves Wed + Sat 11:00 (tasks installed),
+  comment a number -> DM link. Tested: carousel slides (3 styles), Facebook multi-photo validated
+  by WoopSocial, a pick reel rendered and passed all QC, bot tests pass. First real Instagram
+  carousel goes out tonight 20:00: check it in the Telegram note.
 - **12 Dec: search check.** Site, robots.txt, sitemap and category pages all load (200), nothing
   blocks Google, canonical + verification tag present. Not yet showing in web search results
   (normal ~11 days in). Only Search Console shows Google's real indexing status.
