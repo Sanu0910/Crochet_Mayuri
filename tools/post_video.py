@@ -118,7 +118,10 @@ def main() -> int:
             # shares it with followers by itself if it performs (graduation can't be done via API).
             params["trial_params"] = {"graduation_strategy": "SS_PERFORMANCE"}
             params.pop("share_to_feed")
-        container = graph(f"{ig_id}/media", params, token)["id"]
+        if args.trial:
+            container = graph(f"{ig_id}/media", params, token)["id"]
+        else:   # Collab invite to Mayuri's account (falls back to a plain reel if refused)
+            container = s.with_collab(lambda q: graph(f"{ig_id}/media", q, token), params)["id"]
     except urllib.error.HTTPError as exc:
         reason = exc.read().decode("utf-8", "replace")[:300]
         s.telegram(f"🎬 Reel NOT posted. Instagram: HTTP {exc.code} {s.esc(reason)}"

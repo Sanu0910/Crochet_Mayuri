@@ -2,6 +2,21 @@
 
 A short, dated record of updates to this site. Newest first.
 
+## 2026-12-23
+
+- **Free "how to make" patterns:** step-by-step tutorial carousels with a free
+  printable PDF (`media/patterns/`). First up: "How to crochet a ruffle scrunchie"
+  (posted today) and "5 crochet stitches every beginner needs" (Thursday). A new
+  one goes out every Thursday at 16:00. Commenting **PDF** or **pattern** on a
+  tutorial gets the PDF by DM. Every step has its own drawing (slip knot, hook
+  positions, stitch charts), and the last slide and the PDF also offer
+  "or buy it handmade" with the order link (comment **LINK**).
+- **Collab invites:** every auto-post (poster, carousel, reel) now invites
+  @mystery_maygh as collaborator, so it can also show to their followers once they
+  accept the invite in the Instagram app.
+- **Weekly Instagram numbers** to the team group every Sunday 19:00: follower
+  change, best posts and which kind of post does best.
+
 ## 2026-12-22
 
 - **New interactive posts for more reach (same approved music):**

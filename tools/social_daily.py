@@ -266,6 +266,26 @@ class Woop:
 
 
 # ---------------------------------------------------------------- Instagram (Graph API)
+def collaborators() -> list[str]:
+    """Accounts invited as Collab on every auto-post, so the post also shows to
+    their followers (Mayuri's own account). Override with META_IG_COLLABORATORS
+    in meta.env (comma separated, max 3; empty = none)."""
+    raw = env_file("meta.env").get("META_IG_COLLABORATORS", "mystery_maygh")
+    return [u.strip().lstrip("@") for u in raw.split(",") if u.strip()][:3]
+
+
+def with_collab(create, params: dict) -> dict:
+    """create(params) with the Collab invite; if Instagram refuses the invite
+    (e.g. the account went private), post without it rather than not at all."""
+    users = collaborators()
+    if users:
+        try:
+            return create({**params, "collaborators": users})
+        except Exception as e:
+            log(f"Collab invite to {', '.join(users)} refused, posting without it: {str(e)[:200]}")
+    return create(params)
+
+
 def post_instagram(ig_id: str, token: str, image_url: str, caption: str) -> str:
     def call(path, params):
         # Instagram sometimes answers 400 when it can't fetch a fresh CDN upload yet:
@@ -280,7 +300,8 @@ def post_instagram(ig_id: str, token: str, image_url: str, caption: str) -> str:
                     raise RuntimeError(f"HTTP {e.code}: {reason}") from None
                 log(f"Instagram {path.rsplit('/', 1)[-1]}: HTTP {e.code}, retrying in 30 s ({reason})")
                 time.sleep(30)
-    c = call(f"{ig_id}/media", {"image_url": image_url, "caption": caption})["id"]
+    c = with_collab(lambda q: call(f"{ig_id}/media", q),
+                  {"image_url": image_url, "caption": caption})["id"]
     for _ in range(20):
         raw, _ = http(f"{GRAPH}{c}?fields=status_code&access_token={urllib.parse.quote(token)}")
         st = json.loads(raw).get("status_code")

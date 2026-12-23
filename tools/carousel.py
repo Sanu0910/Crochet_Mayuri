@@ -469,7 +469,8 @@ def post_instagram_carousel(ig_id: str, token: str, urls: list[str], caption: st
         cid = call(f"{ig_id}/media", {"image_url": u, "is_carousel_item": True})["id"]
         wait(cid)
         children.append(cid)
-    parent = call(f"{ig_id}/media", {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption})["id"]
+    parent = s.with_collab(lambda q: call(f"{ig_id}/media", q),
+                          {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption})["id"]
     wait(parent)
     pub = call(f"{ig_id}/media_publish", {"creation_id": parent})["id"]
     raw, _ = s.http(f"{s.GRAPH}{pub}?fields=permalink&access_token={urllib.parse.quote(token)}")
